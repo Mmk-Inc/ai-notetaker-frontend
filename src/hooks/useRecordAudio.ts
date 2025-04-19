@@ -42,9 +42,14 @@ export const useRecordAudio = (clientId: string) => {
       });
 
       // Send chunks in real-time
-      mediaRecorder.current.addEventListener('dataavailable', (event) => {
+      mediaRecorder.current.addEventListener('dataavailable', async (event) => {
         if (socketRef.current && event.data.size > 0) {
-          socketRef.current.emit('audioChunk', event.data);
+          try {
+            // Send the Blob directly - the backend will handle the conversion
+            socketRef.current.emit('audioChunk', event.data);
+          } catch (error) {
+            console.error('Error sending audio chunk:', error);
+          }
         }
       });
 
