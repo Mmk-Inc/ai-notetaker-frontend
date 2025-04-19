@@ -1,5 +1,5 @@
 import { Provider } from 'react-redux';
-
+import { useState, useEffect } from 'react';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
@@ -26,9 +26,20 @@ import SessionView from '~pages/SessionView';
 import SignUp from '~pages/SignUp';
 import { store } from '~store/store';
 
-  await dynamicActivate('en');
+const App = () => {
+  const [isI18nReady, setIsI18nReady] = useState(false);
 
-  const App = () => (
+  useEffect(() => {
+    dynamicActivate('en')
+      .then(() => setIsI18nReady(true))
+      .catch(console.error);
+  }, []);
+
+  if (!isI18nReady) {
+    return null; // or a loading spinner
+  }
+
+  return (
     <Provider store={store}>
       <I18nProvider i18n={i18n}>
         <TooltipProvider>
@@ -43,7 +54,7 @@ import { store } from '~store/store';
               <Route path="/confirm-email" element={<EmailConfirmation />} />
               <Route path="/reset-password" element={<ResetPassword />} />
               <Route path="/reset-success" element={<ResetSuccess />} />
-  
+
               {/* Protected routes */}
               <Route path="/" element={<DashboardLayout />}>
                 <Route index element={<Dashboard />} />
@@ -57,7 +68,7 @@ import { store } from '~store/store';
                 <Route path="change-password" element={<ChangePassword />} />
                 <Route path="legal" element={<Legal />} />
               </Route>
-  
+
               {/* Catch all route */}
               <Route path="*" element={<NotFound />} />
             </Routes>
@@ -66,5 +77,6 @@ import { store } from '~store/store';
       </I18nProvider>
     </Provider>
   );
+};
 
 export default App;

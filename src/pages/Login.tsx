@@ -33,7 +33,7 @@ const Login: React.FC = () => {
     register, handleSubmit, formState: { errors, touchedFields },
   } = useForm({
     mode: 'all',
-    resolver: yupResolver(signInSchema),
+    resolver: yupResolver(signInSchema()),
   });
 
   const onSubmit = ({ email, password }: SignInRequestData): void => {
