@@ -1,3 +1,3 @@
-import { toast, useToast } from '~hooks/useToast.ts';
+import { useToast, toast } from "~hooks/use-toast";
 
 export { useToast, toast };
