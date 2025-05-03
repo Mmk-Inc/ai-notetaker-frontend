@@ -7,7 +7,7 @@ import { useState, useEffect } from "react";
 const DashboardLayout = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showText, setShowText] = useState(false);
-  // TODO: Replace with actual auth check
+
   const isAuthenticated = true;
 
   useEffect(() => {
