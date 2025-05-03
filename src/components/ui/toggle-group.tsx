@@ -45,13 +45,13 @@ const ToggleGroupItem = React.forwardRef<
           variant: context.variant || variant,
           size: context.size || size,
         }),
-        className
+        className,
       )}
       {...props}
     >
       {children}
     </ToggleGroupPrimitive.Item>
-  )
+  );
 });
 
 ToggleGroupItem.displayName = ToggleGroupPrimitive.Item.displayName;
