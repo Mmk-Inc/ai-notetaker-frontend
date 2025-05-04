@@ -1,5 +1,4 @@
-import React from 'react';
-
+import * as React from 'react';
 import * as RechartsPrimitive from 'recharts';
 
 import { cn } from '~lib/utils';
@@ -41,9 +40,7 @@ const ChartContainer = React.forwardRef<
       typeof RechartsPrimitive.ResponsiveContainer
     >['children']
   }
->(({
-  id, className, children, config, ...props
-}, ref) => {
+>(({ id, className, children, config, ...props }, ref) => {
   const uniqueId = React.useId();
   const chartId = `chart-${id || uniqueId.replace(/:/g, '')}`;
 
@@ -53,16 +50,7 @@ const ChartContainer = React.forwardRef<
         data-chart={chartId}
         ref={ref}
         className={cn(
-          'flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground '
-          + "[&_.recharts-cartesian-grid_line[stroke='#ccc']]:stroke-border/50 "
-          + '[&_.recharts-curve.recharts-tooltip-cursor]:stroke-border '
-          + "[&_.recharts-dot[stroke='#fff']]:stroke-transparent [&_.recharts-layer]:outline-none "
-          + "[&_.recharts-polar-grid_[stroke='#ccc']]:stroke-border "
-          + '[&_.recharts-radial-bar-background-sector]:fill-muted '
-          + '[&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted '
-          + "[&_.recharts-reference-line_[stroke='#ccc']]:stroke-border "
-          + "[&_.recharts-sector[stroke='#fff']]:stroke-transparent [&_.recharts-sector]:outline-none"
-          + ' [&_.recharts-surface]:outline-none',
+          'flex aspect-video justify-center text-xs [&_.recharts-cartesian-axis-tick_text]:fill-muted-foreground [&_.recharts-cartesian-grid_line[stroke="#ccc"]]:stroke-border/50 [&_.recharts-curve.recharts-tooltip-cursor]:stroke-border [&_.recharts-dot[stroke="#fff"]]:stroke-transparent [&_.recharts-layer]:outline-none [&_.recharts-polar-grid_[stroke="#ccc"]]:stroke-border [&_.recharts-radial-bar-background-sector]:fill-muted [&_.recharts-rectangle.recharts-tooltip-cursor]:fill-muted [&_.recharts-reference-line_[stroke="#ccc"]]:stroke-border [&_.recharts-sector[stroke="#fff"]]:stroke-transparent [&_.recharts-sector]:outline-none [&_.recharts-surface]:outline-none',
           className,
         )}
         {...props}
@@ -79,7 +67,7 @@ ChartContainer.displayName = 'Chart';
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   const colorConfig = Object.entries(config).filter(
-    ([_, configValue]) => configValue.theme || configValue.color,
+    ([_, config]) => config.theme || config.color,
   );
 
   if (!colorConfig.length) {
@@ -94,12 +82,13 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
             ([theme, prefix]) => `
 ${prefix} [data-chart=${id}] {
 ${colorConfig
-              .map(([key, itemConfig]) => {
-                const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme]
-      || itemConfig.color;
-                return color ? `  --color-${key}: ${color};` : null;
-              })
-              .join('\n')}
+  .map(([key, itemConfig]) => {
+    const color =
+      itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ||
+      itemConfig.color
+    return color ? `  --color-${key}: ${color};` : null
+  })
+  .join('\n')}
 }
 `,
           )
@@ -147,12 +136,13 @@ const ChartTooltipContent = React.forwardRef<
         return null;
       }
 
-      const [item] = payload;
-      const key = `${labelKey || item.dataKey || item.name || 'value'}`;
-      const itemConfig = getPayloadConfigFromPayload(config, item, key);
-      const value = !labelKey && typeof label === 'string'
-        ? config[label as keyof typeof config]?.label || label
-        : itemConfig?.label;
+      const [item] = payload
+      const key = `${labelKey || item.dataKey || item.name || 'value'}`
+      const itemConfig = getPayloadConfigFromPayload(config, item, key)
+      const value =
+        !labelKey && typeof label === 'string'
+          ? config[label as keyof typeof config]?.label || label
+          : itemConfig?.label
 
       if (labelFormatter) {
         return (
@@ -181,14 +171,13 @@ const ChartTooltipContent = React.forwardRef<
       return null;
     }
 
-    const nestLabel = payload.length === 1 && indicator !== 'dot';
+    const nestLabel = payload.length === 1 && indicator !== 'dot'
 
     return (
       <div
         ref={ref}
         className={cn(
-          'grid min-w-[8rem] items-start gap-1.5 rounded-lg border '
-          + 'border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl',
+          'grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl',
           className,
         )}
       >
@@ -238,17 +227,17 @@ const ChartTooltipContent = React.forwardRef<
                     <div
                       className={cn(
                         'flex flex-1 justify-between leading-none',
-                        nestLabel ? 'items-end' : 'items-center',
+                        nestLabel ? 'items-end' : 'items-center'
                       )}
                     >
-                      <div className="grid gap-1.5">
+                      <div className='grid gap-1.5'>
                         {nestLabel ? tooltipLabel : null}
-                        <span className="text-muted-foreground">
+                        <span className='text-muted-foreground'>
                           {itemConfig?.label || item.name}
                         </span>
                       </div>
                       {item.value && (
-                        <span className="font-mono font-medium tabular-nums text-foreground">
+                        <span className='font-mono font-medium tabular-nums text-foreground'>
                           {item.value.toLocaleString()}
                         </span>
                       )}
@@ -276,9 +265,7 @@ const ChartLegendContent = React.forwardRef<
     }
 >(
   (
-    {
-      className, hideIcon = false, payload, verticalAlign = 'bottom', nameKey,
-    },
+    { className, hideIcon = false, payload, verticalAlign = 'bottom', nameKey },
     ref,
   ) => {
     const { config } = useChart();
@@ -337,11 +324,12 @@ function getPayloadConfigFromPayload(
     return undefined;
   }
 
-  const payloadPayload = 'payload' in payload
-    && typeof payload.payload === 'object'
-    && payload.payload !== null
-    ? payload.payload
-    : undefined;
+  const payloadPayload =
+    'payload' in payload &&
+    typeof payload.payload === 'object' &&
+    payload.payload !== null
+      ? payload.payload
+      : undefined
 
   let configLabelKey: string = key;
 

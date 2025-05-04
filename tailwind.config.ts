@@ -1,3 +1,4 @@
+
 import type { Config } from 'tailwindcss';
 
 export default {
@@ -18,6 +19,43 @@ export default {
       },
     },
     extend: {
+      keyframes: {
+        fluidWaves: {
+          '0%': {
+            transform: 'rotate(0deg) scale(1)',
+            borderRadius: '77% 60% 80% 70%',
+            background: 'radial-gradient(circle, rgba(14,165,233,0.5), rgba(56,189,248,0.5) 50%, rgba(30,58,138,0) 100%)',
+            boxShadow: '0 0 20px rgba(14,165,233,0.8), 0 0 40px rgba(56,189,248,0.6)'
+          },
+          '25%': {
+            borderRadius: '77% 65% 63% 72%',
+            transform: 'rotate(90deg) scale(1.1)',
+            background: 'radial-gradient(circle, rgba(56,189,248,0.5), rgba(14,165,233,0.5) 50%, rgba(30,58,138,0) 100%)',
+            boxShadow: '0 0 30px rgba(56,189,248,0.8), 0 0 60px rgba(14,165,233,0.6)'
+          },
+          '50%': {
+            transform: 'rotate(180deg) scale(1.2)',
+            borderRadius: '80% 67% 63% 74%',
+            background: 'radial-gradient(circle, rgba(30,58,138,0.5), rgba(14,165,233,0.5) 50%, rgba(56,189,248,0) 100%)',
+            boxShadow: '0 0 40px rgba(14,165,233,0.8), 0 0 80px rgba(56,189,248,0.6)'
+          },
+          '75%': {
+            transform: 'rotate(270deg) scale(1.1)',
+            borderRadius: '90% 65% 74% 80%',
+            background: 'radial-gradient(circle, rgba(56,189,248,0.5), rgba(30,58,138,0.5) 50%, rgba(14,165,233,0) 100%)',
+            boxShadow: '0 0 50px rgba(56,189,248,0.8), 0 0 100px rgba(30,58,138,0.6)'
+          },
+          '100%': {
+            transform: 'rotate(360deg) scale(1)',
+            borderRadius: '67% 60% 80% 70%',
+            background: 'radial-gradient(circle, rgba(14,165,233,0.5), rgba(56,189,248,0.5) 50%, rgba(30,58,138,0) 100%)',
+            boxShadow: '0 0 20px rgba(14,165,233,0.8), 0 0 40px rgba(56,189,248,0.6)'
+          }
+        }
+      },
+      animation: {
+        fluidWaves: 'fluidWaves 15s linear infinite'
+      },
       colors: {
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
@@ -25,26 +63,26 @@ export default {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
         primary: {
-          DEFAULT: '#6B46C1',
+          DEFAULT: '#0EA5E9',
           foreground: '#FFFFFF',
-          50: '#F5F3FF',
-          100: '#EDE9FE',
-          200: '#DDD6FE',
-          300: '#C4B5FD',
-          400: '#A78BFA',
-          500: '#8B5CF6',
-          600: '#7C3AED',
-          700: '#6D28D9',
-          800: '#5B21B6',
-          900: '#4C1D95',
+          50: '#F0F9FF',
+          100: '#E0F2FE',
+          200: '#BAE6FD',
+          300: '#7DD3FC',
+          400: '#38BDF8',
+          500: '#0EA5E9',
+          600: '#0284C7',
+          700: '#0369A1',
+          800: '#075985',
+          900: '#0C4A6E',
         },
         secondary: {
-          DEFAULT: '#F4F1FE',
-          foreground: '#6B46C1',
+          DEFAULT: '#F0F9FF',
+          foreground: '#0EA5E9',
         },
         accent: {
-          DEFAULT: '#FCD34D',
-          foreground: '#1F2937',
+          DEFAULT: '#38BDF8',
+          foreground: '#075985',
         },
         destructive: {
           DEFAULT: '#EF4444',
@@ -70,6 +108,5 @@ export default {
       },
     },
   },
-  // eslint-disable-next-line @typescript-eslint/no-require-imports,global-require
-  plugins: [require('tailwindcss-animate'), require('@tailwindcss/typography')],
+  plugins: [require('tailwindcss-animate')],
 } satisfies Config;

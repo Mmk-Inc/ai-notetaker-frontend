@@ -1,114 +1,136 @@
-import React, { useState } from 'react';
 
-import {
-  LogOut, Menu, Settings, Users, X,
-} from 'lucide-react';
-import {
-  Link, Navigate, Outlet, useLocation,
-} from 'react-router-dom';
+import { Outlet, Navigate, Link } from "react-router-dom";
+import { Button } from "~components/ui/button";
+import { Users, Settings, FileText, LogOut, ChevronRight, ChevronLeft } from "lucide-react";
+import { useState, useEffect } from "react";
 
-import { AppRoute } from '~common/enums/enums';
-import { Button } from '~components/ui/button';
-import { useAppDispatch } from '~hooks/store.hooks';
-import { useGetUserQuery } from '~store/queries/user';
-import { logOut } from '~store/root-reducer';
+const DashboardLayout = () => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [showText, setShowText] = useState(false);
 
-const DashboardLayout: React.FC = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const { data: user, isLoading, isSuccess } = useGetUserQuery();
-  const location = useLocation();
-  const dispatch = useAppDispatch();
+  const isAuthenticated = true;
 
-  const handleLogout = () => {
-    dispatch(logOut(AppRoute.SIGN_IN));
-  };
+  useEffect(() => {
+    let timer: NodeJS.Timeout;
+    if (isExpanded) {
+      // Показуємо текст через 300мс (після завершення анімації відкриття)
+      timer = setTimeout(() => setShowText(true), 300);
+    } else {
+      // Приховуємо текст одразу при закритті
+      setShowText(false);
+    }
+    return () => clearTimeout(timer);
+  }, [isExpanded]);
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-secondary p-6 flex items-center justify-center">
-        <div className="w-6 h-6 border-2 border-primary-600 border-t-transparent rounded-full animate-spin" />
-      </div>
-    );
-  }
-
-  if (!isSuccess || !user?.id) {
+  if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
   }
 
   return (
-    <div className="min-h-screen bg-secondary">
-      {/* Mobile menu button */}
-      {(location.pathname === '/' || location.pathname === '/profile') && (
-        <div
-          onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-          className="fixed top-4 left-4 z-50 md:hidden p-2 rounded-md bg-white shadow-lg"
-        >
-          {isSidebarOpen ? <X size={24} /> : <Menu size={24} />}
-        </div>
-      )}
-
+    <div className="min-h-screen bg-secondary flex">
       {/* Sidebar */}
-      <aside className={`fixed left-0 top-0 z-40 h-screen w-64 
-      bg-white shadow-lg transform transition-transform duration-200 ease-in-out ${
-        isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      } md:translate-x-0`}
+      <aside 
+        className={`fixed left-0 top-0 h-screen bg-white shadow-lg transform transition-all duration-300 ease-in-out 
+        ${isExpanded ? 'w-64' : 'w-16'} z-40`}
       >
         <div className="flex h-full flex-col">
-          <div className="flex h-16 items-center px-6 max-sm:mt-14">
-            <Link to="/" className="text-2xl font-semibold text-primary-800 md:text-xl">
-              SaySoft
-            </Link>
+          {/* Logo */}
+          <div className={`flex h-16 items-center px-4 ${isExpanded ? 'justify-between' : 'justify-center'}`}>
+            {isExpanded ? (
+              <>
+                <Link to="/" className={`text-2xl font-semibold text-primary-600 transition-opacity duration-300 ${showText ? 'opacity-100' : 'opacity-0'}`}>
+                  DocNotes
+                </Link>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setIsExpanded(false)}
+                  className="hover:bg-primary-50"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsExpanded(true)}
+                className="hover:bg-primary-50"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            )}
           </div>
-
-          <nav className="flex-1 space-y-1 px-4 py-4">
-            <Link to="/">
-              <Button
-                variant="ghost"
-                className="w-full justify-start
-              text-gray-600 hover:text-primary-700 hover:bg-secondary"
+          
+          {/* Navigation */}
+          <nav className="flex-1 space-y-1 px-2 py-4">
+            <Link to="/" className="block">
+              <Button 
+                variant="ghost" 
+                className={`w-full group relative text-gray-600 hover:text-primary-600 hover:bg-primary-50
+                ${isExpanded ? 'justify-start px-4' : 'justify-center px-2'}`}
               >
-                <Users className="mr-2 h-5 w-5" />
-                Clients
+                <Users className={`h-5 w-5 transition-all duration-300 ${!isExpanded && 'group-hover:scale-110'}`} />
+                {isExpanded && (
+                  <span className={`ml-2 transition-opacity duration-300 ${showText ? 'opacity-100' : 'opacity-0'}`}>
+                    Clients
+                  </span>
+                )}
               </Button>
             </Link>
-            <Link to="/profile">
-              <Button
-                variant="ghost"
-                className="w-full justify-start
-              text-gray-600 hover:text-primary-700 hover:bg-secondary"
+            <Link to="/profile" className="block">
+              <Button 
+                variant="ghost" 
+                className={`w-full group relative text-gray-600 hover:text-primary-600 hover:bg-primary-50
+                ${isExpanded ? 'justify-start px-4' : 'justify-center px-2'}`}
               >
-                <Settings className="mr-2 h-5 w-5" />
-                Profile
+                <Settings className={`h-5 w-5 transition-all duration-300 ${!isExpanded && 'group-hover:scale-110'}`} />
+                {isExpanded && (
+                  <span className={`ml-2 transition-opacity duration-300 ${showText ? 'opacity-100' : 'opacity-0'}`}>
+                    Profile
+                  </span>
+                )}
               </Button>
             </Link>
-            {/* <Link to="/legal"> */}
-            {/*  <Button */}
-            {/*    variant="ghost" */}
-            {/*    className="w-full justify-start text-gray-600 */}
-            {/*  hover:text-primary-700 hover:bg-secondary" */}
-            {/*  > */}
-            {/*    <FileText className="mr-2 h-5 w-5" /> */}
-            {/*    Legal */}
-            {/*  </Button> */}
-            {/* </Link> */}
+            <Link to="/legal" className="block">
+              <Button 
+                variant="ghost" 
+                className={`w-full group relative text-gray-600 hover:text-primary-600 hover:bg-primary-50
+                ${isExpanded ? 'justify-start px-4' : 'justify-center px-2'}`}
+              >
+                <FileText className={`h-5 w-5 transition-all duration-300 ${!isExpanded && 'group-hover:scale-110'}`} />
+                {isExpanded && (
+                  <span className={`ml-2 transition-opacity duration-300 ${showText ? 'opacity-100' : 'opacity-0'}`}>
+                    Legal
+                  </span>
+                )}
+              </Button>
+            </Link>
           </nav>
 
-          <div className="border-t p-4">
-            <Button
-              variant="ghost"
-              className="w-full justify-start text-gray-600 hover:text-red-600"
-              onClick={handleLogout}
+          {/* Footer */}
+          <div className="border-t p-2">
+            <Button 
+              variant="ghost" 
+              className={`w-full group relative text-gray-600 hover:text-red-600
+              ${isExpanded ? 'justify-start px-4' : 'justify-center px-2'}`}
             >
-              <LogOut className="mr-2 h-5 w-5" />
-              Logout
+              <LogOut className={`h-5 w-5 transition-all duration-300 ${!isExpanded && 'group-hover:scale-110'}`} />
+              {isExpanded && (
+                <span className={`ml-2 transition-opacity duration-300 ${showText ? 'opacity-100' : 'opacity-0'}`}>
+                  Logout
+                </span>
+              )}
             </Button>
           </div>
         </div>
       </aside>
 
       {/* Main content */}
-      <main className="pl-0 md:pl-64 w-full">
-        <Outlet />
+      <main className={`flex-1 transition-all duration-300 ${isExpanded ? 'ml-64' : 'ml-16'}`}>
+        <div className="container py-6 px-4">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
