@@ -1,14 +1,22 @@
-
-import { Outlet, Navigate, Link } from "react-router-dom";
+import { Outlet, Navigate, Link, useNavigate } from "react-router-dom";
 import { Button } from "~components/ui/button";
 import { Users, Settings, FileText, LogOut, ChevronRight, ChevronLeft } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useDispatch } from "react-redux";
+import { logOut } from "~store/root-reducer";
+import { AppRoute } from "~common/enums/app/app-route.enum";
 
 const DashboardLayout = () => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showText, setShowText] = useState(false);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const isAuthenticated = true;
+
+  const handleLogout = () => {
+    dispatch(logOut(AppRoute.SIGN_IN));
+  };
 
   useEffect(() => {
     let timer: NodeJS.Timeout;
@@ -114,6 +122,7 @@ const DashboardLayout = () => {
               variant="ghost" 
               className={`w-full group relative text-gray-600 hover:text-red-600
               ${isExpanded ? 'justify-start px-4' : 'justify-center px-2'}`}
+              onClick={handleLogout}
             >
               <LogOut className={`h-5 w-5 transition-all duration-300 ${!isExpanded && 'group-hover:scale-110'}`} />
               {isExpanded && (
