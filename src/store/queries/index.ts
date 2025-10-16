@@ -17,7 +17,7 @@ export type ErrorType = {
 
 const mutex = new Mutex();
 const baseQuery = fetchBaseQuery({
-  baseUrl: 'http://localhost:3001/api/v1',
+  baseUrl: import.meta.env.VITE_SERVER_URL + '/api/v1',
   prepareHeaders: (headers, { getState }) => {
     const token = (getState() as RootState).auth.accessToken;
     if (token) {

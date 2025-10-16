@@ -24,7 +24,7 @@ export const useRecordAudio = (clientId: string) => {
   const startRecording = async () => {
     try {
       // Connect to WebSocket
-      socketRef.current = io('ws://localhost:3001');
+      socketRef.current = io(import.meta.env.VITE_SERVER_WEBSOCKET_URL);
 
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
